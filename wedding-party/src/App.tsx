@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ZoneActor } from './actors/ZoneActor'
+import { GameGuideDialog } from './components/GameGuideDialog'
 import { GuestDialog } from './components/GuestDialog'
 import type { GuestFormValues } from './components/GuestForm'
 import type { RegisterFormValues } from './components/AuthForms'
@@ -86,6 +87,7 @@ function App() {
   const [saying, setSaying] = useState(() => new Set<number>())
   const [sceneReady, setSceneReady] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [gameGuideOpen, setGameGuideOpen] = useState(false)
   const splashTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   async function reloadFloor() {
@@ -198,7 +200,7 @@ function App() {
 
   return (
     <div className="app">
-      <SceneCanvas venue="grassDay" paused={dialogOpen} onReady={handleSceneReady}>
+      <SceneCanvas venue="grassDay" paused={dialogOpen || gameGuideOpen} onReady={handleSceneReady}>
         {guests.map((guest, index) =>
           guest ? (
             <ZoneActor
@@ -212,6 +214,7 @@ function App() {
         )}
       </SceneCanvas>
 
+      <GameGuideDialog open={gameGuideOpen} onOpenChange={setGameGuideOpen} />
       <GuestDialog
         open={dialogOpen}
         onOpenChange={handleDialogOpenChange}

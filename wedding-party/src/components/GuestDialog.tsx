@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Info, User, X } from 'lucide-react'
+import { Info, User } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import {
   draftLabel,
@@ -18,16 +18,12 @@ import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  ScrollableDialogContent,
 } from './ui/dialog'
-
-/** ponytail: CSS bottom-sheet instead of vaul; upgrade if drag-to-dismiss is needed */
-const PANEL_BASE =
-  '[transition-property:max-height,max-width] duration-300 ease-in-out max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-open:slide-in-from-bottom-4 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-4 max-sm:data-closed:zoom-out-100'
 
 type DialogPage = 'login' | 'register' | 'guest'
 
@@ -167,9 +163,9 @@ export function GuestDialog({
           </Button>
         </DialogTrigger>
         <DialogContent
+          bottomSheet
           className={cn(
-            PANEL_BASE,
-            'h-full overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            'h-full overflow-y-auto [transition-property:max-height,max-width] duration-300 ease-in-out [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             PAGE_MAX_H[page],
             page === 'guest' ? 'sm:max-w-2xl' : 'sm:max-w-md',
           )}
@@ -243,23 +239,9 @@ export function GuestDialog({
               <Info className="size-6" />
             </Button>
           </DialogTrigger>
-          <DialogContent
-            className={cn(PANEL_BASE, 'max-h-[calc(100dvh-2rem)] overflow-hidden sm:max-w-md')}
-            showCloseButton={false}
-            aria-describedby={undefined}
-          >
-            <DialogHeader className="shrink-0 flex-row items-center justify-between">
-              <DialogTitle>派對資訊</DialogTitle>
-              <DialogClose asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="關閉派對資訊">
-                  <X />
-                </Button>
-              </DialogClose>
-            </DialogHeader>
-            <div className="min-h-0 overflow-y-auto overscroll-contain">
-              <EventInfoSlot />
-            </div>
-          </DialogContent>
+          <ScrollableDialogContent title="派對資訊">
+            <EventInfoSlot />
+          </ScrollableDialogContent>
         </Dialog>
       ) : null}
     </div>

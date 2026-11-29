@@ -49,9 +49,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  bottomSheet = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  bottomSheet?: boolean
 }) {
   return (
     <DialogPortal>
@@ -60,6 +62,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex justify-between w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          bottomSheet && "max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-open:slide-in-from-bottom-4 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-4 max-sm:data-closed:zoom-out-100",
           className
         )}
         {...props}
@@ -80,6 +83,38 @@ function DialogContent({
         )}
       </DialogPrimitive.Content>
     </DialogPortal>
+  )
+}
+
+function ScrollableDialogContent({
+  title,
+  className,
+  children,
+}: React.PropsWithChildren<{ title: string; className?: string }>) {
+  return (
+    <DialogContent
+      bottomSheet
+      showCloseButton={false}
+      aria-describedby={undefined}
+      className={cn("max-h-[calc(100dvh-2rem)] overflow-hidden duration-300 sm:max-w-md", className)}
+    >
+      <DialogHeader className="shrink-0 flex-row items-center justify-between">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogClose asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={`關閉${title}`}>
+            <XIcon />
+          </Button>
+        </DialogClose>
+      </DialogHeader>
+      <div
+        role="region"
+        aria-label={`${title}內容`}
+        tabIndex={0}
+        className="min-h-0 overflow-y-auto overscroll-contain rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        {children}
+      </div>
+    </DialogContent>
   )
 }
 
@@ -163,4 +198,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  ScrollableDialogContent,
 }
