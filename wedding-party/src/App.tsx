@@ -15,6 +15,7 @@ import {
 } from './data/accounts'
 import type { FakeGuest } from './data/fakeGuests'
 import { clearAuthSession, getAuthSession, saveAuthSession } from './lib/authSession'
+import { needsInitialCharacterSetup } from './lib/initialCharacters'
 import { WANDER_SPAWN_GRIDS, ZONE_SLOTS } from './scene/zones/zones'
 import type { ZoneBehaviorConfig } from './scene/zones/useZoneBehavior'
 
@@ -103,9 +104,9 @@ function App() {
 
   async function handleLogin(email: string) {
     const account = await postLogin({ email })
-    const ownCharacters = applyOwnAccount(account)
+    const guests = applyOwnAccount(account)
     saveAuthSession(email)
-    return ownCharacters
+    return { guests, needsCharacterSetup: needsInitialCharacterSetup(guests, account) }
   }
 
   async function handleRegister(values: RegisterFormValues) {

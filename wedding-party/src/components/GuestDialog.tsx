@@ -41,7 +41,7 @@ type GuestDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (guests: GuestFormValues[]) => Promise<void>
-  onLogin: (email: string) => Promise<GuestFormValues[]>
+  onLogin: (email: string) => Promise<{ guests: GuestFormValues[]; needsCharacterSetup: boolean }>
   onRegister: (values: RegisterFormValues) => Promise<GuestFormValues[]>
   onLogout: () => void
   /** 登入後帶入自己的角色；未登入時為空 */
@@ -96,10 +96,14 @@ export function GuestDialog({
   const selected = drafts.find((d) => d.id === selectedId)
 
   async function handleLogin(email: string) {
-    const values = await onLogin(email)
+    const { guests, needsCharacterSetup } = await onLogin(email)
+    if (!needsCharacterSetup) {
+      onOpenChange(false)
+      return
+    }
     const next =
-      values.length > 0
-        ? values.map((value) => ({ id: crypto.randomUUID(), values: value }))
+      guests.length > 0
+        ? guests.map((values) => ({ id: crypto.randomUUID(), values }))
         : makeDrafts(1, () => ({ ...EMPTY_GUEST_FORM }))
     setDrafts(next)
     setSelectedId(next[0]!.id)

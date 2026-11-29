@@ -31,6 +31,29 @@ export function makeInitialCharacters(
   }))
 }
 
+export function needsInitialCharacterSetup(
+  characters: InitialCharacter[],
+  names: { nickname: string; realName: string },
+): boolean {
+  if (characters.length === 0) return true
+  if (characters.length > PARTY_SIZE_MAX) return false
+
+  const byName = (a: InitialCharacter, b: InitialCharacter) => {
+    if (a.name === b.name) return 0
+    return a.name < b.name ? -1 : 1
+  }
+  const defaults = makeInitialCharacters(characters.length, names).sort(byName)
+  return [...characters].sort(byName).every((character, index) => {
+    const initial = defaults[index]!
+    return (
+      character.name === initial.name &&
+      character.face === initial.face &&
+      character.say === initial.say &&
+      character.body.headSize === initial.body.headSize
+    )
+  })
+}
+
 {
   const one = makeInitialCharacters(1, { nickname: '阿明', realName: '王小明' })
   console.assert(one.length === 1 && one[0]!.name === '阿明', 'nickname wins')
