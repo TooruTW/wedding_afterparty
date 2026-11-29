@@ -86,8 +86,8 @@ function App() {
   const [seedGuests, setSeedGuests] = useState<GuestFormValues[]>()
   const [saying, setSaying] = useState(() => new Set<number>())
   const [sceneReady, setSceneReady] = useState(false)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [gameGuideOpen, setGameGuideOpen] = useState(false)
+  const [openDialog, setOpenDialog] = useState<'guest' | 'guide' | null>(null)
+  const guestOpenRequest = useRef(0)
   const splashTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   async function reloadFloor() {
@@ -125,10 +125,24 @@ function App() {
     setSeedGuests(undefined)
   }
 
+  function closeGuestDialog() {
+    setOpenDialog((current) => current === 'guest' ? null : current)
+  }
+
+  function handleGameGuideOpenChange(next: boolean) {
+    if (next) {
+      guestOpenRequest.current += 1
+      setOpenDialog('guide')
+    } else {
+      setOpenDialog((current) => current === 'guide' ? null : current)
+    }
+  }
+
   /** 開啟前先抓完最新資料再翻開，dialog 才不會先閃一下舊角色 */
   async function handleDialogOpenChange(next: boolean) {
+    const request = ++guestOpenRequest.current
     if (!next) {
-      setDialogOpen(false)
+      closeGuestDialog()
       return
     }
     const session = getAuthSession()
@@ -139,7 +153,7 @@ function App() {
       console.error(cause)
       if (session) handleLogout()
     }
-    setDialogOpen(true)
+    if (request === guestOpenRequest.current) setOpenDialog('guest')
   }
 
   async function handleSubmitGuests(values: GuestFormValues[]) {
@@ -148,7 +162,7 @@ function App() {
     await reloadFloor()
     const refreshed = await postLogin({ email: me.email })
     applyOwnAccount(refreshed)
-    setDialogOpen(false)
+    closeGuestDialog()
   }
 
   function handleSceneReady() {
@@ -157,7 +171,7 @@ function App() {
     clearTimeout(splashTimer.current)
     splashTimer.current = setTimeout(() => {
       setSceneReady(true)
-      if (getAuthSession() === null) setDialogOpen(true)
+      if (getAuthSession() === null) setOpenDialog((current) => current ?? 'guest')
     }, remain)
   }
 
@@ -200,7 +214,7 @@ function App() {
 
   return (
     <div className="app">
-      <SceneCanvas venue="grassDay" paused={dialogOpen || gameGuideOpen} onReady={handleSceneReady}>
+      <SceneCanvas venue="grassDay" paused={openDialog !== null} onReady={handleSceneReady}>
         {guests.map((guest, index) =>
           guest ? (
             <ZoneActor
@@ -214,9 +228,9 @@ function App() {
         )}
       </SceneCanvas>
 
-      <GameGuideDialog open={gameGuideOpen} onOpenChange={setGameGuideOpen} />
+      <GameGuideDialog open={openDialog === 'guide'} onOpenChange={handleGameGuideOpenChange} />
       <GuestDialog
-        open={dialogOpen}
+        open={openDialog === 'guest'}
         onOpenChange={handleDialogOpenChange}
         onSubmit={handleSubmitGuests}
         onLogin={handleLogin}
