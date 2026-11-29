@@ -96,10 +96,16 @@ function App() {
     const session = getAuthSession()
     try {
       await reloadFloor()
-      if (session) applyOwnAccount(await postLogin({ email: session.email }))
     } catch (cause) {
       console.error(cause)
-      if (session) handleLogout()
+    }
+    if (session) {
+      try {
+        applyOwnAccount(await postLogin({ email: session.email }))
+      } catch (cause) {
+        console.error(cause)
+        handleLogout()
+      }
     }
     if (request === guestOpenRequest.current) setOpenDialog('guest')
   }
