@@ -4,6 +4,7 @@ import { GameGuideDialog } from './components/GameGuideDialog'
 import { GuestDialog } from './components/GuestDialog'
 import type { GuestFormValues } from './components/GuestForm'
 import type { RegisterFormValues } from './components/AuthForms'
+import { useVenueByTime } from './scene/useVenueByTime'
 import { SceneCanvas } from './scene/SceneCanvas'
 import {
   accountToFormValues,
@@ -26,6 +27,7 @@ const SPLASH_MIN_MS = 1000
 const SPLASH_STARTED_AT = Date.now()
 
 function App() {
+  const venue = useVenueByTime()
   const [guests, setGuests] = useState<(FakeGuest | null)[]>(() =>
     Array.from({ length: FLOOR_CAPACITY }, () => null),
   )
@@ -168,7 +170,7 @@ function App() {
 
   return (
     <div className="app">
-      <SceneCanvas venue="grassDay" paused={openDialog !== null} onReady={handleSceneReady}>
+      <SceneCanvas venue={venue} paused={openDialog !== null} onReady={handleSceneReady}>
         {guests.map((guest, index) =>
           guest ? (
             <ZoneActor

@@ -51,8 +51,8 @@ function paintTile(
 }
 
 const ROWS_PER_ZONE = 2
-const ZONE_COLORS = ['#5c1a2e', '#5c4a1a', '#1a2e5c'] as const
-const SLOT_ZONE_GRAY = '#7a797d'
+const ZONE_COLORS = ['#bc496b', '#c8a245', '#496fbc'] as const
+const SLOT_ZONE_GRAY = '#a09fa5'
 const X_MID = FLOOR_GRID.width / 2
 const SLOT_DEPTH = FLOOR_GRID.slotDepth
 const WANDER_ROW_START = Math.ceil(SLOT_DEPTH - 0.5)
