@@ -93,10 +93,9 @@ function ScrollableDialogContent({
 }: React.PropsWithChildren<{ title: string; className?: string }>) {
   return (
     <DialogContent
-      bottomSheet
       showCloseButton={false}
       aria-describedby={undefined}
-      className={cn("max-h-[calc(100dvh-2rem)] overflow-hidden duration-300 sm:max-w-md", className)}
+      className={cn("h-full max-h-[min(90dvh,calc(100dvh-2rem))] overflow-hidden duration-300 sm:max-w-md", className)}
     >
       <DialogHeader className="shrink-0 flex-row items-center justify-between">
         <DialogTitle>{title}</DialogTitle>

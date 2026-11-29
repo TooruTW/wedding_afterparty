@@ -17,65 +17,13 @@ import {
 import type { FakeGuest } from './data/fakeGuests'
 import { clearAuthSession, getAuthSession, saveAuthSession } from './lib/authSession'
 import { needsInitialCharacterSetup } from './lib/initialCharacters'
-import { WANDER_SPAWN_GRIDS, ZONE_SLOTS } from './scene/zones/zones'
-import type { ZoneBehaviorConfig } from './scene/zones/useZoneBehavior'
+import { configForIndex, FLOOR_CAPACITY, pickSayIndices, scatterOntoFloor } from './scene/guestFloor'
 
 const SAY_VISIBLE = 10
 const SAY_ROTATE_MS = 5000
 const SPLASH_MIN_MS = 1000
-/** 場上固定格子數；角色隨機塞進格子，人少才不會全擠在前面的聊天／坐下區 */
-const FLOOR_CAPACITY = 50
 /** 遮罩起算點 = App 載入的時間；整支程式只有一個 App，不需要 per-instance */
 const SPLASH_STARTED_AT = Date.now()
-
-function shuffleInPlace<T>(arr: T[]): T[] {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[arr[i], arr[j]] = [arr[j]!, arr[i]!]
-  }
-  return arr
-}
-
-/** 先填 slot，多出來的進 wander（spawn 循環用） */
-function configForIndex(index: number): ZoneBehaviorConfig {
-  if (index < ZONE_SLOTS.length) {
-    const slot = ZONE_SLOTS[index]!
-    return { kind: 'slot', zoneId: slot.zoneId, slotId: slot.id }
-  }
-  const spawn =
-    WANDER_SPAWN_GRIDS[(index - ZONE_SLOTS.length) % WANDER_SPAWN_GRIDS.length]!
-  return { kind: 'wander', walkStyle: 'frenzy', spawnGrid: spawn }
-}
-
-/** 把角色隨機撒進固定長度場地；超過容量就隨機捨棄多餘的 */
-function scatterOntoFloor(guests: FakeGuest[], capacity = FLOOR_CAPACITY): (FakeGuest | null)[] {
-  const floor: (FakeGuest | null)[] = Array.from({ length: capacity }, () => null)
-  const indices = shuffleInPlace(Array.from({ length: capacity }, (_, i) => i))
-  const placed = shuffleInPlace([...guests]).slice(0, capacity)
-  for (let i = 0; i < placed.length; i++) floor[indices[i]!] = placed[i]!
-  return floor
-}
-
-function pickSayIndices(count: number, floor: (FakeGuest | null)[]) {
-  const occupied = floor.flatMap((g, i) => (g ? [i] : []))
-  shuffleInPlace(occupied)
-  return new Set(occupied.slice(0, Math.min(count, occupied.length)))
-}
-
-{
-  const demo = scatterOntoFloor(
-    Array.from({ length: 3 }, (_, i) => ({
-      id: `t${i}`,
-      name: `t${i}`,
-      face: 'bars' as const,
-      say: '',
-      body: { face: 'bars' as const, headSize: 1 as const },
-    })),
-    FLOOR_CAPACITY,
-  )
-  console.assert(demo.length === FLOOR_CAPACITY, 'floor is always capacity-long')
-  console.assert(demo.filter(Boolean).length === 3, 'only real guests occupy cells')
-}
 
 function App() {
   const [guests, setGuests] = useState<(FakeGuest | null)[]>(() =>
@@ -241,7 +189,12 @@ function App() {
       />
 
       {!sceneReady ? (
-        <div className="fixed inset-0 z-50 bg-white" aria-hidden />
+        <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-stone-50 text-stone-700">
+          <div className="flex items-center gap-3 text-sm font-medium">
+            <span aria-hidden className="size-4 rounded-full border-2 border-stone-300 border-t-stone-700 motion-safe:animate-spin" />
+            正在準備派對會場…
+          </div>
+        </div>
       ) : null}
     </div>
   )

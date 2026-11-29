@@ -32,10 +32,11 @@ type GuestFormProps = {
   value: GuestFormValues
   onChange: (next: GuestFormValues) => void
   onSubmit: (guest: GuestFormValues) => void | Promise<void>
+  onLogout: () => void
   submitting?: boolean
 }
 
-export function GuestForm({ value, onChange, onSubmit, submitting = false }: GuestFormProps) {
+export function GuestForm({ value, onChange, onSubmit, onLogout, submitting = false }: GuestFormProps) {
   function setFace(face: FaceId) {
     onChange({ ...value, face, body: { ...value.body, face } })
   }
@@ -147,7 +148,10 @@ export function GuestForm({ value, onChange, onSubmit, submitting = false }: Gue
         </Canvas>
       </div>
 
-      <DialogFooter className="sm:col-span-2">
+      <DialogFooter className="grid grid-cols-2 sm:col-span-2">
+        <Button type="button" variant="outline" onClick={onLogout}>
+          登出
+        </Button>
         <Button type="submit" disabled={submitting}>
           {submitting ? '儲存中…' : '送出'}
         </Button>

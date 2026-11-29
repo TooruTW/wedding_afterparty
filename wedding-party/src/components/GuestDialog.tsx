@@ -27,10 +27,12 @@ import {
 
 type DialogPage = 'login' | 'register' | 'guest'
 
+const INSET_DIALOG_MAX_HEIGHT = 'max-h-[min(90dvh,calc(100dvh-2rem))]'
+
 const PAGE_MAX_H: Record<DialogPage, string> = {
-  login: 'max-h-140',
+  login: INSET_DIALOG_MAX_HEIGHT,
   register: 'max-h-180',
-  guest: 'max-h-120',
+  guest: INSET_DIALOG_MAX_HEIGHT,
 }
 
 type GuestDialogProps = {
@@ -163,7 +165,7 @@ export function GuestDialog({
           </Button>
         </DialogTrigger>
         <DialogContent
-          bottomSheet
+          bottomSheet={page === 'register'}
           className={cn(
             'h-full overflow-y-auto [transition-property:max-height,max-width] duration-300 ease-in-out [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             PAGE_MAX_H[page],
@@ -206,6 +208,7 @@ export function GuestDialog({
                   value={selected.values}
                   onChange={handleFormChange}
                   onSubmit={handleFormSubmit}
+                  onLogout={handleLogout}
                   submitting={saving}
                 />
                 {submitError ? (
@@ -213,15 +216,6 @@ export function GuestDialog({
                     {submitError}
                   </p>
                 ) : null}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="mx-auto text-muted-foreground"
-                  onClick={handleLogout}
-                >
-                  登出
-                </Button>
               </Tabs.Content>
             </Tabs.Root>
           ) : null}
